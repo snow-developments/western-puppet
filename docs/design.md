@@ -22,7 +22,8 @@ Western Puppet is a My Cloud app that orchestrates and serves shared Puppet clas
 | Web app | Debian 13 container | The app screens, on their own port with their own sign-in. |
 | Recipe repository | NAS share | Bare git repository and single source of truth. |
 | OpenBolt | Debian 13 container | Push runs over SSH and WinRM. |
-| dnsmasq and HTTP | Container on the host network | Proxy PXE, TFTP and boot files. |
+| [pxeboot](https://github.com/chances/wd-mycloud-pxe) | Separate My Cloud app | TFTP from `/shares/boot`, plus proxy DHCP, which it does not have yet. |
+| Boot HTTP server | Debian 13 container | HTTP boot menu and OS images. |
 | OpenVox Server | Optional container | Agent pull with certificates, once the memory test passes. |
 
 | Stack Choice | Decision |
@@ -30,6 +31,15 @@ Western Puppet is a My Cloud app that orchestrates and serves shared Puppet clas
 | Language | Go, built as one static ARM binary. [Deno has no 32-bit ARM build](https://github.com/denoland/docs/blob/main/runtime/getting_started/installation.md). |
 | Passkeys | [go-webauthn](https://github.com/go-webauthn/webauthn) |
 | Icons | [Lucide](https://lucide.dev) |
+
+## Dependencies
+
+| App | Western Puppet Needs It For | Change Needed |
+| --- | --- | --- |
+| [polius/wd-mycloud-docker](https://github.com/polius/wd-mycloud-docker) | Running the containers | None |
+| [pxeboot](https://github.com/chances/wd-mycloud-pxe) | Net-boot: TFTP and proxy DHCP | Add proxy DHCP. It serves TFTP only and leaves DHCP to the router. |
+
+Western Puppet writes boot loaders into `/shares/boot`, which pxeboot serves. Only pxeboot listens on the boot ports.
 
 ## Approaches
 
@@ -166,7 +176,7 @@ Stock iPXE cannot trust a private CA without a [custom build](https://ipxe.org/c
 | OpenVox 9 has armhf agent and OpenBolt builds for Debian 13. Server packages need Java 21 or 25. | [OpenVox platforms](https://docs.openvoxproject.org/openvox/latest/supported_platforms.html) |
 | The server guide sizes the heap at 512 MB plus 512 MB per worker. | [Tuning guide](https://docs.openvoxproject.org/openvox-server/latest/tuning_guide.html) |
 | Arch Linux has a community agent package. No official Android package is listed, so Android support is unverified. | [AUR package](https://aur.archlinux.org/packages/openvox-agent-bin) |
-| The eero router turns off DHCP only in bridge mode, so the eero keeps DHCP and the NAS proxies PXE. | [eero support](https://eero.com/support/articles/what-features-do-i-lose-if-i-put-my-eeros-in-bridge-mode) |
+| The eero router turns off DHCP only in bridge mode, so the eero keeps DHCP and pxeboot proxies PXE. | [eero support](https://eero.com/support/articles/what-features-do-i-lose-if-i-put-my-eeros-in-bridge-mode) |
 | Passkeys do not work on an IP address. | [RP ID rules](https://web.dev/articles/webauthn-rp-id) |
 | WD guarantees OS 5 support through 2026. | [WD notice](https://www.westerndigital.com/en-ca/support/software/my-cloud-os/os3/os3-eos) |
 | A community builder documents the app package format and build tool. | [WD-NAS-App-Builder](https://github.com/paul-norman/WD-NAS-App-Builder) |

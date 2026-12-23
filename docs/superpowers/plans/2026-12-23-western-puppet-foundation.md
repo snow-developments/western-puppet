@@ -20,7 +20,7 @@ The design covers several independent subsystems, so each gets its own plan.
 | 2 | Sign-in and roles | The `cloud.local` passkey and share password proofs have results |
 | 3 | Recipe library | Plan 2 is done |
 | 4 | Hosts and runs | The 1Password and push proofs have results |
-| 5 | PXE net-boot | The proxy PXE proof has a result |
+| 5 | PXE net-boot | The proxy PXE proof has a result and pxeboot has proxy DHCP |
 
 ## Global Constraints
 
@@ -30,6 +30,7 @@ The design covers several independent subsystems, so each gets its own plan.
 | Build | `CGO_ENABLED=0 GOOS=linux GOARCH=arm GOARM=7` |
 | Container base | `debian:trixie-slim` |
 | Docker | [polius/wd-mycloud-docker](https://github.com/polius/wd-mycloud-docker) must be installed first |
+| PXE app | [pxeboot](https://github.com/chances/wd-mycloud-pxe) must be installed first. It owns the boot ports. |
 | Host name | `cloud.local` |
 | Ports | `8443` for HTTPS, `8480` for the CA certificate only. These two numbers are set by this plan. |
 | Secrets | Never over plain HTTP. Private keys have mode `0600`. |
@@ -189,7 +190,7 @@ func TestCAOnlyHandler(t *testing.T) {
 
 | Value | Setting |
 | --- | --- |
-| `apkg.rc` | `Package: western-puppet`, `Version: 0.1.0`, `AddonShowName: Western Puppet`, `CenterType: 1`, `UserControl: 1` |
+| `apkg.rc` | `Package: western-puppet`, `Version: 0.1.0`, `AddonShowName: Western Puppet`, `CenterType: 1`, `UserControl: 1`, `InstDepend: pxeboot`, `StartDepend: pxeboot` |
 | Compose service | `network_mode: host`, `restart: unless-stopped`, volume `${WP_DATA}:/data` |
 | Data folder | `/mnt/HD/HD_a2/Nas_Prog/western-puppet_data`, outside the install folder |
 | Missing Docker message | `Western Puppet needs the Docker app (polius/wd-mycloud-docker).` |
@@ -208,7 +209,7 @@ func TestCAOnlyHandler(t *testing.T) {
 
 This task needs the NAS. The person installs the package, or connects the computer that can reach the NAS to the session.
 
-1. Install the Docker app, then the `.bin`, through **Apps > Install an app manually**.
+1. Install the Docker app, pxeboot, then the `.bin`, through **Apps > Install an app manually**.
 2. From a LAN computer, run `curl -o ca.crt http://cloud.local:8480/ca.crt`.
 3. Run `curl --cacert ca.crt https://cloud.local:8443/healthz`. Expect `{"status":"ok","version":"0.1.0"}`.
 4. Reboot the NAS and repeat step 3. Expect the same output.
@@ -225,7 +226,7 @@ Each proof is throwaway work. Only its result is kept. A failed proof goes back 
 | --- | --- | --- |
 | `cloud.local` passkeys | A one-page WebAuthn register and sign-in served with the private CA | Works from Windows, macOS, Linux and Android |
 | NAS share password check | From the container, check one share user's password against the NAS file service | A right password passes, a wrong one fails, and nothing stores it |
-| Proxy PXE | `dnsmasq` with `dhcp-range=<subnet>,proxy` and an iPXE loader on the NAS | A UEFI machine on the eero network reaches the iPXE prompt |
+| Proxy PXE | pxeboot's `dnsmasq` with `dhcp-range=<subnet>,proxy` added, and an iPXE loader in `/shares/boot`. Check that the system `dnsmasq` does not conflict. | A UEFI machine on the eero network reaches the iPXE prompt |
 | Server memory | OpenVox Server in a container with one worker and a 512 MB heap | A class set compiles while a large file copy keeps running |
 | 1Password references | `op read` in a class under `puppet apply` and under an OpenBolt push | The value resolves on the host and never appears on the NAS |
 | 1Password on Android | `op read` on the rooted phone | One secret is read |
