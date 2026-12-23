@@ -2,10 +2,6 @@
 
 Western Puppet is a My Cloud app that orchestrates and serves shared Puppet classes to hosts on the home LAN. The screen mockups are on the [design canvas](https://claude.ai/artifact/DH6EaXPe3Jw27AqzRgim3a).
 
-## Open Blocker
-
-The chosen language is Deno with TypeScript. The first target is a 32-bit ARM NAS, and [Deno ships Linux builds for x86_64 and ARM64 only](https://github.com/denoland/docs/blob/main/runtime/getting_started/installation.md). The web app cannot be built for the first target until the language or the place the app runs changes.
-
 ## Goals and Scope
 
 | Topic | Decision |
@@ -31,8 +27,8 @@ The chosen language is Deno with TypeScript. The first target is a 32-bit ARM NA
 
 | Stack Choice | Decision |
 | --- | --- |
-| Language | Deno and TypeScript. See the open blocker above. |
-| Passkeys | [SimpleWebAuthn](https://simplewebauthn.dev) |
+| Language | Go, built as one static ARM binary. [Deno has no 32-bit ARM build](https://github.com/denoland/docs/blob/main/runtime/getting_started/installation.md). |
+| Passkeys | [go-webauthn](https://github.com/go-webauthn/webauthn) |
 | Icons | [Lucide](https://lucide.dev) |
 
 ## Approaches
@@ -112,13 +108,12 @@ The references are the OWASP [Authentication](https://cheatsheetseries.owasp.org
 
 ### New User
 
-1. An admin creates an expiring invite link for a viewer.
-2. The user runs the wizard from the public share.
-3. The user proves their name with their NAS share password over HTTPS. The app does not store it.
-4. The user picks a passkey or a rolling code.
-5. For a code, the wizard shows a QR code to save in an authenticator app.
+1. The user runs the wizard from the public share.
+2. The user proves their name with their NAS share password over HTTPS. The app does not store it.
+3. The user picks a passkey or a rolling code.
+4. For a code, the wizard shows a QR code to save in an authenticator app.
 
-The invite link and the share password check were decided separately. How the two combine is not yet decided.
+Any NAS share user can enroll this way, and joins as a viewer. There are no invite links.
 
 ### Passkey Sign-In
 
