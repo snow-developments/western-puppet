@@ -81,6 +81,9 @@ Western Puppet writes boot loaders into `/shares/boot`, which pxeboot serves. On
 | Cards | Actions and their captions sit at the bottom of the card. |
 | Headings | Each card heading has a monochrome prefix icon. |
 | Instructions | Ordered lists, never tables. |
+| Dialogs | Add and create forms, and run confirmations, open as modal dialogs over a shaded backdrop. |
+| Components | Elements used more than once are shared components on the canvas's Design System page. |
+| Builder notes | Implementation notes are sticky notes on the canvas, never screen text. |
 
 ## Roles
 
